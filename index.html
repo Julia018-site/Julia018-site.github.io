@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101316">
+<title>My Daily Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#101316;--panel:#1b2025;--panel2:#242b31;--text:#f5f7f8;--muted:#a8b1b8;--teal:#42d6c2;--blue:#5798ff;--line:#303941;--danger:#ff8d8d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 calc(86px + env(safe-area-inset-bottom));}
+header{padding:22px 20px 14px;display:flex;justify-content:space-between;align-items:center}h1{font-size:25px;margin:0;font-weight:800;letter-spacing:-.5px}.sub{color:var(--muted);font-size:13px;margin-top:5px}.date{color:var(--muted);font-size:13px}
+main{max-width:700px;margin:auto;padding:0 16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:17px;margin:10px 0}.hero{background:linear-gradient(145deg,#1d3437,#1a252b 65%);border-color:#31504e}.calrow{display:flex;justify-content:space-between;align-items:end;gap:10px}.big{font-size:42px;font-weight:800;letter-spacing:-1px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.bar{height:9px;background:#344047;border-radius:20px;overflow:hidden;margin:14px 0 8px}.fill{height:100%;width:0;background:var(--teal);border-radius:20px;transition:width .2s}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}.stat{background:#182126;border-radius:13px;padding:12px 9px}.stat strong{display:block;font-size:20px;margin-top:5px}.stat span{font-size:11px;color:var(--muted)}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:22px 3px 8px}.sectionhead h2{font-size:17px;margin:0}.pill{border:1px solid var(--line);border-radius:30px;padding:7px 11px;color:var(--muted);font-size:12px;background:transparent}
+.meal{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin:8px 0;overflow:hidden}.mealhead{display:flex;align-items:center;justify-content:space-between;padding:13px 14px}.mealname{font-weight:700}.mealitems{padding:0 14px 10px}.food{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.food small{display:block;color:var(--muted);margin-top:3px}.food button{border:0;background:none;color:var(--muted);font-size:18px}
+button,.btn{border:0;border-radius:13px;padding:12px 15px;background:var(--blue);color:white;font-weight:700;font-size:14px;cursor:pointer}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.add{background:transparent;color:var(--teal);padding:5px 8px}
+.waterrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.watercups{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.cup{width:29px;height:35px;border:1px solid #4d7880;border-radius:5px 5px 9px 9px;background:#17272b;cursor:pointer}.cup.on{background:var(--teal);border-color:var(--teal)}
+.macro{margin:12px 0}.macroline{display:flex;justify-content:space-between;font-size:13px}.macrobar{height:7px;background:#343d43;border-radius:10px;margin-top:7px;overflow:hidden}.macrofill{height:100%;border-radius:10px;background:var(--blue)}
+nav{position:fixed;bottom:0;left:0;right:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#14191deF;border-top:1px solid var(--line);display:flex;justify-content:space-around;z-index:5}nav button{background:transparent;color:var(--muted);padding:8px 12px;font-size:12px}nav button.active{color:var(--teal)}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:20px;width:min(94%,520px);max-height:88vh;overflow:auto;padding:20px}dialog::backdrop{background:#000b}label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}input,select,textarea{width:100%;background:#11171b;color:var(--text);border:1px solid #3a454d;border-radius:10px;padding:12px;font-size:16px}textarea{min-height:68px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:9px;margin-top:17px}.actions button{flex:1}.hidden{display:none!important}.hint{font-size:12px;color:var(--muted);line-height:1.5}.goalinput{width:90px;padding:7px;text-align:right}.toast{position:fixed;top:15px;left:50%;transform:translateX(-50%);background:#283b3a;border:1px solid #416b65;padding:10px 15px;border-radius:20px;z-index:10;display:none}
+@media(min-width:600px){main{padding:0 22px}.big{font-size:48px}}
+</style>
+</head>
+<body>
+<header><div><h1>My Daily Tracker</h1><div class="sub">Small steps, steady progress.</div></div><div class="date" id="today"></div></header>
+<main>
+<section id="dashboard">
+<div class="card hero">
+ <div class="calrow"><div><div class="small">CALORIES EATEN</div><div class="big" id="eaten">0</div></div><div style="text-align:right"><div class="small">DAILY TARGET</div><input class="goalinput" id="calGoal" type="number" min="800" max="5000" value="1650" aria-label="Daily calorie goal"></div></div>
+ <div class="bar"><div class="fill" id="calFill"></div></div>
+ <div class="calrow"><span class="small" id="remaining">1,650 remaining</span><span class="small" id="percent">0%</span></div>
+ <div class="statgrid">
+  <div class="stat"><span>PROTEIN</span><strong id="protein">0 g</strong><span id="proteinGoal">Goal 110 g</span></div>
+  <div class="stat"><span>CARBS</span><strong id="carbs">0 g</strong><span id="carbGoal">Goal 170 g</span></div>
+  <div class="stat"><span>FAT</span><strong id="fat">0 g</strong><span id="fatGoal">Goal 55 g</span></div>
+ </div>
+</div>
+<div class="sectionhead"><h2>Food diary</h2><span class="pill" id="dateLabel">Today</span></div>
+<div id="meals"></div>
+<div class="sectionhead"><h2>Water</h2><span class="pill" id="waterLabel">0 / 8 cups</span></div>
+<div class="card"><div class="waterrow"><div><strong>Daily hydration</strong><div class="small">Tap a glass to update your water</div></div><button class="secondary" id="addWater">+ 1 cup</button></div><div class="watercups" id="cups"></div></div>
+<div class="sectionhead"><h2>Daily nutrition</h2></div>
+<div class="card" id="macros"></div>
+</section>
+<section id="progress" class="hidden">
+ <div class="sectionhead"><h2>Progress & goals</h2></div>
+ <div class="card"><div class="small">CURRENT WEIGHT (LB)</div><input id="weight" type="number" step=".1" value="145"><label>Goal weight (lb)</label><input id="goalWeight" type="number" step=".1" value="130"><label>Daily calorie target</label><input id="goalEdit" type="number" value="1650"><p class="hint">Starting estimate based on the scale's reported BMR of 1,430 kcal and a lightly active routine, with a modest deficit for gradual weight loss. Review trends over several weeks and adjust if needed.</p><button id="saveGoals">Save goals</button></div>
+ <div class="card"><strong>This week's intake</strong><p class="hint">Daily totals are saved on this device. A weekly chart will appear as you log meals on different days.</p><div id="week"></div></div>
+</section>
+<section id="settings" class="hidden">
+ <div class="sectionhead"><h2>Settings</h2></div>
+ <div class="card"><strong>Your starting profile</strong><p class="hint">145 lb current • 130 lb goal • 5'4" • Lightly active • BMR 1,430 kcal (from your scale)</p><p class="hint">Macro starting targets: 110 g protein, 170 g carbs, 55 g fat. These are flexible planning targets, not medical requirements.</p></div>
+ <div class="card"><strong>Backup your data</strong><p class="hint">Your diary is stored on this iPhone/browser. Export a backup before changing devices or clearing browser data.</p><button id="export">Export diary backup</button> <button class="secondary" id="importBtn">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
+ <div class="card"><strong>About estimates</strong><p class="hint">Built-in food matches are approximate. For packaged foods, use the label. For restaurant meals, portions and preparation can change the numbers significantly. Meal photos can be stored with your log, but automatic AI image recognition requires a separate secure AI service; this offline version does not send your photos anywhere.</p></div>
+</section>
+</main>
+<nav><button class="active" data-tab="dashboard">⌂<br>Today</button><button data-tab="progress">▥<br>Progress</button><button data-tab="settings">⚙<br>Settings</button></nav>
+<dialog id="foodDialog">
+ <h2 style="margin:0 0 4px">Add food</h2><p class="hint">Choose a meal, enter a food, or use a quick estimate and adjust it.</p>
+ <label>Meal</label><select id="mealType"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snacks</option></select>
+ <label>Food / meal description</label><input id="foodName" placeholder="e.g. 2 eggs, banana, chicken and rice"><button type="button" class="secondary" id="estimateFood" style="margin-top:8px">Estimate common food</button><p class="hint">Quick estimates recognize common foods and typical portions. Review and edit the numbers.</p>
+ <div class="formgrid"><div><label>Calories</label><input id="fCal" type="number" min="0" placeholder="kcal"></div><div><label>Protein (g)</label><input id="fPro" type="number" min="0" placeholder="g"></div><div><label>Carbs (g)</label><input id="fCarb" type="number" min="0" placeholder="g"></div><div><label>Fat (g)</label><input id="fFat" type="number" min="0" placeholder="g"></div></div>
+ <label>Meal photo (optional)</label><input id="photo" type="file" accept="image/*" capture="environment">
+ <p class="hint" id="photoHint">Attach a meal photo to keep it with this entry. Photo-based nutrition estimates can be added after estimating the meal with ChatGPT.</p>
+ <div class="actions"><button class="secondary" id="cancelFood">Cancel</button><button id="saveFood">Add to diary</button></div>
+</dialog>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const mealsList=['Breakfast','Lunch','Dinner','Snacks'];
+const defaults={goal:1650,proteinGoal:110,carbGoal:170,fatGoal:55,weight:145,goalWeight:130,waterGoal:8};
+let state=JSON.parse(localStorage.getItem('mdt-data')||'{}');
+function dayKey(d=new Date()){return d.toISOString().slice(0,10)}
+function todayData(){let k=dayKey();state.days??={};state.days[k]??={items:[],water:0};return state.days[k]}
+function save(){localStorage.setItem('mdt-data',JSON.stringify(state));render()}
+function val(k){return state[k]??defaults[k]}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
+function totals(){return todayData().items.reduce((a,x)=>{a.cal+=+x.cal||0;a.pro+=+x.pro||0;a.carb+=+x.carb||0;a.fat+=+x.fat||0;return a},{cal:0,pro:0,carb:0,fat:0})}
+function render(){
+ const t=totals(),g=val('goal'),left=g-t.cal;
+ $('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+ $('dateLabel').textContent='Today';$('eaten').textContent=Math.round(t.cal).toLocaleString();$('calGoal').value=g;
+ $('remaining').textContent=left>=0?Math.round(left).toLocaleString()+' remaining':Math.round(-left).toLocaleString()+' over target';
+ $('percent').textContent=Math.round(t.cal/g*100)+'%';$('calFill').style.width=Math.min(100,t.cal/g*100)+'%';
+ $('protein').textContent=Math.round(t.pro)+' g';$('carbs').textContent=Math.round(t.carb)+' g';$('fat').textContent=Math.round(t.fat)+' g';
+ $('proteinGoal').textContent='Goal '+val('proteinGoal')+' g';$('carbGoal').textContent='Goal '+val('carbGoal')+' g';$('fatGoal').textContent='Goal '+val('fatGoal')+' g';
+ $('meals').innerHTML=mealsList.map(m=>{let items=todayData().items.map((x,i)=>({...x,i})).filter(x=>x.meal===m);let sum=items.reduce((a,x)=>a+(+x.cal||0),0);return `<div class="meal"><div class="mealhead"><span class="mealname">${m}</span><span class="small">${Math.round(sum)} kcal <button class="add" onclick="openFood('${m}')">＋ Add</button></span></div><div class="mealitems">${items.length?items.map(x=>`<div class="food"><div>${esc(x.name)}<small>${x.cal} kcal · P ${x.pro}g · C ${x.carb}g · F ${x.fat}g ${x.photo?'· 📷':''}</small></div><button onclick="removeFood(${x.i})" aria-label="Delete food">×</button></div>`).join(''):'<div class="small" style="padding:4px 0 9px">Nothing logged yet</div>'}</div></div>`}).join('');
+ $('waterLabel').textContent=todayData().water+' / '+val('waterGoal')+' cups';
+ $('cups').innerHTML=Array.from({length:val('waterGoal')},(_,i)=>`<button class="cup ${i<todayData().water?'on':''}" onclick="setWater(${i+1})" aria-label="Set water to ${i+1} cups"></button>`).join('');
+ $('macros').innerHTML=[['Protein',t.pro,val('proteinGoal')],['Carbs',t.carb,val('carbGoal')],['Fat',t.fat,val('fatGoal')]].map(x=>`<div class="macro"><div class="macroline"><span>${x[0]}</span><b>${Math.round(x[1])} / ${x[2]} g</b></div><div class="macrobar"><div class="macrofill" style="width:${Math.min(100,x[1]/x[2]*100)}%"></div></div></div>`).join('');
+ $('weight').value=val('weight');$('goalWeight').value=val('goalWeight');$('goalEdit').value=g;renderWeek();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openFood(m='Breakfast'){$('mealType').value=m;$('foodName').value='';['fCal','fPro','fCarb','fFat'].forEach(x=>$(x).value='');$('photo').value='';$('foodDialog').showModal()}
+function removeFood(i){todayData().items.splice(i,1);save()}
+function setWater(n){todayData().water=n;save()}
+$('addWater').onclick=()=>{todayData().water=Math.min(val('waterGoal'),todayData().water+1);save()}
+$('cancelFood').onclick=()=>$('foodDialog').close();
+$('estimateFood').onclick=()=>{
+ const q=$('foodName').value.toLowerCase();
+ const db=[
+  [/egg/,['Egg(s) · approx. 1 large each',72,6.3,.4,4.8]],
+  [/banana/,['Banana · 1 medium',105,1.3,27,.4]],
+  [/apple/,['Apple · 1 medium',95,.5,25,.3]],
+  [/chicken breast|chicken/,['Chicken breast · 4 oz cooked',187,35,0,4]],
+  [/white rice|rice/,['Cooked rice · 1 cup',205,4.3,45,.4]],
+  [/salmon/,['Salmon · 4 oz cooked',233,25,0,14]],
+  [/avocado/,['Avocado · 1/2 medium',120,1.5,6,11]],
+  [/oatmeal|oats/,['Oatmeal · 1 cup cooked',154,6,27,3]],
+  [/greek yogurt|yogurt/,['Plain Greek yogurt · 3/4 cup',130,17,8,4]],
+  [/bread|toast/,['Bread · 1 slice',80,3,15,1]],
+  [/peanut butter/,['Peanut butter · 1 tbsp',95,3.5,3.5,8]],
+  [/pasta/,['Cooked pasta · 1 cup',200,7,42,1.3]],
+  [/potato/,['Potato · 1 medium baked',161,4,37,.2]],
+  [/broccoli/,['Broccoli · 1 cup cooked',55,3.7,11,.6]],
+  [/milk/,['Milk · 1 cup 2%',122,8,12,5]]
+ ];
+ let match=db.find(x=>x[0].test(q));
+ if(!match){toast('No quick match — enter nutrition from a label or estimate');return}
+ let d=match[1];$('foodName').value=d[0];$('fCal').value=d[1];$('fPro').value=d[2];$('fCarb').value=d[3];$('fFat').value=d[4];toast('Typical portion estimate filled in — check serving size');
+};
+$('saveFood').onclick=async()=>{
+ let name=$('foodName').value.trim();if(!name){toast('Add a food description first');return}
+ let photo=$('photo').files[0],photoData='';
+ if(photo){photoData=await new Promise(resolve=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(photo)})}
+ todayData().items.push({name,meal:$('mealType').value,cal:+$('fCal').value||0,pro:+$('fPro').value||0,carb:+$('fCarb').value||0,fat:+$('fFat').value||0,photo:!!photo,photoData});
+ save();$('foodDialog').close();toast('Added to your diary');
+};
+$('calGoal').onchange=()=>{state.goal=Math.max(800,+$('calGoal').value||1650);save()};
+$('saveGoals').onclick=()=>{state.weight=+$('weight').value||145;state.goalWeight=+$('goalWeight').value||130;state.goal=Math.max(800,+$('goalEdit').value||1650);save();toast('Goals saved')};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['dashboard','progress','settings'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))});
+function renderWeek(){let out=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let k=dayKey(d),n=(state.days?.[k]?.items||[]).reduce((s,x)=>s+(+x.cal||0),0);out.push(`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><span>${d.toLocaleDateString(undefined,{weekday:'short'})}</span><b>${Math.round(n)} kcal</b></div>`)}$('week').innerHTML=out.join('')}
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-daily-tracker-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{try{state=JSON.parse(await e.target.files[0].text());save();toast('Backup imported')}catch{toast('Could not read that backup')}};
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>

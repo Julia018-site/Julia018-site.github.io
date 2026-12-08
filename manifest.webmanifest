@@ -1,0 +1,9 @@
+{
+  "name": "My Daily Tracker",
+  "short_name": "Calorie Tracker",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101316",
+  "theme_color": "#101316",
+  "icons": []
+}
